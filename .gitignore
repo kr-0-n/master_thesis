@@ -3,6 +3,8 @@
 # who even needs cache?
 **__pycache__**
 k8_deployment/keystone_rc.sh
+post-optimize*.gv
+pre*.gv
 .terraform*
 
 # no local docker data
