@@ -18,3 +18,7 @@ scheduler:
     generations: 100
     children_per_parent: 15
     survivors_per_generation: 15
+
+network:
+  grpc_host: "192.168.3.19"
+  grpc_port: 30042

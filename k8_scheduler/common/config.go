@@ -30,6 +30,10 @@ type Config struct {
 			SurvivorsPerGeneration int `yaml:"survivors_per_generation"`
 		} `yaml:"evolutionary"`
 	} `yaml:"scheduler"`
+	Network struct {
+		GRPCHost string `yaml:"grpc_host"`
+		GRPCPort int    `yaml:"grpc_port"`
+	} `yaml:"network"`
 }
 
 var Cfg Config

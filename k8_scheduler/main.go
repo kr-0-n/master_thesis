@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"os"
+	"strconv"
 	"time"
 
 	"k8_scheduler/common"
@@ -223,7 +224,7 @@ func queryK8API(clientset kubernetes.Clientset) common.K8Knowledge {
 }
 
 func queryLinkAPI() []common.Link {
-	conn, err := grpc.Dial("127.0.0.1:50051", grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithBlock())
+	conn, err := grpc.Dial(common.Cfg.Network.GRPCHost+":"+strconv.Itoa(common.Cfg.Network.GRPCPort), grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithBlock())
 	if err != nil {
 		log.Fatalf("Failed to connect: %v", err)
 	}
