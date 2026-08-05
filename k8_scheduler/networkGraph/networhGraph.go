@@ -4,9 +4,10 @@ package networkgraph
 import (
 	"encoding/json"
 	"errors"
-	"k8_scheduler/common"
 	"log"
 	"time"
+
+	"k8_scheduler/common"
 
 	k8 "k8s.io/api/core/v1"
 
@@ -95,7 +96,7 @@ func applyNetworkKnowledge() {
 			continue
 		}
 
-		if srcVertex.Type == "offline_node" || trgtVertex.Type == "offline_node" || time.Since(time.Unix(int64(link.Timestamp), 0)) > (time.Second*time.Duration(common.Cfg.Stability.LinkTimeout)) {
+		if srcVertex.Type == "offline_node" || trgtVertex.Type == "offline_node" || time.Since(time.Unix(int64(link.Timestamp), 0)) > (time.Second*time.Duration(common.Cfg.Stability.LinkTimeout)) || link.Throughput == 0 {
 			graph.AddEdge(link.Source, link.Target, common.EdgeAttributes("offline_connection", link)...)
 		} else {
 			graph.AddEdge(link.Source, link.Target, common.EdgeAttributes("connection", link)...)
