@@ -59,20 +59,25 @@ func main() {
 	opts := mqtt.NewClientOptions()
 	opts.AddBroker(common.Cfg.MQTT.Host)
 	opts.SetClientID(clientID)
-	opts.OnConnect = connectHandler
+	opts.SetAutoReconnect(true)
+	opts.SetMaxReconnectInterval(30 * time.Second)
+	opts.OnConnect = func(client mqtt.Client) {
+		fmt.Println("Connected to MQTT Broker")
+		client.Subscribe(common.Cfg.MQTT.Topic, 1, func(c mqtt.Client, m mqtt.Message) {
+			// fmt.Println("Received MSG")
+			var link common.Link
+			json.Unmarshal(m.Payload(), &link)
+			networkLinksMap[link.Source+";"+link.Target] = link
+			// fmt.Println(networkLinksMap)
+		})
+	}
+
 	opts.OnConnectionLost = connectLostHandler
 
 	client := mqtt.NewClient(opts)
 	if token := client.Connect(); token.Wait() && token.Error() != nil {
 		panic(token.Error())
 	}
-	client.Subscribe(common.Cfg.MQTT.Topic, 1, func(c mqtt.Client, m mqtt.Message) {
-		// fmt.Println("Received MSG")
-		var link common.Link
-		json.Unmarshal(m.Payload(), &link)
-		networkLinksMap[link.Source+";"+link.Target] = link
-		// fmt.Println(networkLinksMap)
-	})
 
 	stop := make(chan struct{})
 	defer close(stop)
@@ -350,10 +355,6 @@ func realiseGraph(graph gograph.Graph[string, *common.Node], clientset *kubernet
 		}
 		// visualizer.DrawGraph(graph)
 	}
-}
-
-var connectHandler mqtt.OnConnectHandler = func(client mqtt.Client) {
-	fmt.Println("Connected to MQTT Broker")
 }
 
 var connectLostHandler mqtt.ConnectionLostHandler = func(client mqtt.Client, err error) {
